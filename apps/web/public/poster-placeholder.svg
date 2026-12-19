@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 750" width="500" height="750">
+  <rect width="500" height="750" fill="#ffd02e"/>
+  <path d="M32 32h436v686H32z" fill="none" stroke="#2a0a12" stroke-width="6"/>
+  <path d="M170 250h160a30 30 0 0 1 30 30v130H140V280a30 30 0 0 1 30-30zM84 350h34v84h264v-84h34v180h-44v-44H128v44H84z" fill="#6a1023"/>
+  <text x="250" y="640" text-anchor="middle" font-family="'Arial Narrow', Arial, sans-serif" font-weight="800" font-size="52" fill="#2a0a12">Poster to come</text>
+</svg>

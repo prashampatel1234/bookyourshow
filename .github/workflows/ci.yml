@@ -1,0 +1,125 @@
+# BookYourShow: tests and builds on every push and pull request.
+name: ci
+
+on:
+  # main is covered by deploy.yml, which runs this file first
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bys-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API · typecheck + tests (Postgres, Mongo, Redis)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: bys, POSTGRES_PASSWORD: bys, POSTGRES_DB: bookyourshow_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U bys" --health-interval 5s --health-retries 20
+      mongodb:
+        image: mongo:8.0
+        ports: ["27017:27017"]
+        options: --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    env:
+      # Test databases must end in _test: the suite refuses anything else
+      TEST_DATABASE_URL: postgresql://bys:bys@localhost:5432/bookyourshow_test
+      TEST_MONGODB_URI: mongodb://localhost:27017/bookyourshow_test
+      TEST_REDIS_URL: redis://localhost:6379/15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: npm ci
+        working-directory: apps/api
+      - run: npx prisma generate && npx tsc --noEmit -p .
+        working-directory: apps/api
+      - run: npx vitest run
+        working-directory: apps/api
+
+  web:
+    name: Web · typecheck + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_PUBLIC_API_URL: https://api.example.test/api/v1
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit -p .
+      - name: Lint (report only until the React 19 hook warnings are cleaned up)
+        run: npx eslint .
+        continue-on-error: true
+      - run: npm run build
+
+  notification:
+    name: Notification service · JUnit + embedded Kafka
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/notification-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: apps/notification-service/pom.xml
+      - run: mvn -B -q test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: apps/notification-service/target/surefire-reports
+
+  rag:
+    name: RAG service · syntax and index tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python -m py_compile apps/rag-service/main.py apps/rag-service/movie_rag.py
+      # Fake embedding model: no torch or model download needed
+      - run: pip install -q numpy faiss-cpu rank_bm25==0.2.2 python-dotenv fastapi pydantic
+      - run: python -m unittest discover -s tests
+        working-directory: apps/rag-service
+
+  compose:
+    name: Compose files are valid
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp .env.prod.example .env.prod
+          docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
+          docker compose -f docker-compose.yml config -q

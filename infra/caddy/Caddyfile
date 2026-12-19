@@ -1,0 +1,23 @@
+# Caddy obtains and renews the TLS certificate for API_DOMAIN by itself
+# (Let's Encrypt, falling back to ZeroSSL). No account email is needed.
+# No domain? Use the VM's IP through sslip.io, e.g. api.203-0-113-7.sslip.io
+{$API_DOMAIN} {
+	encode zstd gzip
+
+	# Server-sent events (the chatbot streams): never buffer
+	reverse_proxy api:5000 {
+		flush_interval -1
+		health_uri /api/v1/health/live
+		health_interval 30s
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

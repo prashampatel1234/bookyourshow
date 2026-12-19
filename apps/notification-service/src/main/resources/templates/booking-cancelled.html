@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="dark"/>
+</head>
+<body style="margin:0;padding:0;background:#0e0c0a;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#ece6dc">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0e0c0a">
+<tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+  <tr><td style="padding:0 4px 18px">
+    <span style="display:inline-block;background:#f5b13d;color:#14110e;font-weight:800;font-size:12px;letter-spacing:2px;padding:6px 10px;border-radius:4px">BOOKYOURSHOW</span>
+  </td></tr>
+  <tr><td style="background:#1a1714;border:1px solid #2c2722;border-radius:14px;padding:28px">
+      <p style="font-family:Consolas,Menlo,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8a8278;padding-bottom:4px"><span th:text="${refundId != null ? 'Refund started' : 'Booking cancelled'}">Booking cancelled</span> · <span th:text="${bookingId}">BYS-XXXXXX</span></p>
+      <h1 style="margin:6px 0 4px;font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-0.5px;color:#fffaf2;text-transform:uppercase;text-decoration:line-through;text-decoration-color:#e0532b" th:text="${movieTitle}">Movie</h1>
+      <p style="margin:0 0 22px;font-size:14px;color:#b5ada2" th:if="${wasConfirmed}">Hi <span th:text="${userName}">there</span>, your booking has been cancelled and the seats released.</p>
+      <p style="margin:0 0 22px;font-size:14px;color:#b5ada2" th:unless="${wasConfirmed}">Hi <span th:text="${userName}">there</span>, your payment arrived after the seats were no longer available, so we could not issue a ticket. Your money is on its way back.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        <tr><td width="50%" style="font-family:Consolas,Menlo,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8a8278;padding-bottom:4px">Date</td><td width="50%" style="font-family:Consolas,Menlo,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8a8278;padding-bottom:4px">Time</td></tr>
+        <tr><td style="font-size:15px;font-weight:600;color:#ece6dc;padding-bottom:16px" th:text="${showDate}">Fri, 11 Dec 2026</td><td style="font-family:Consolas,Menlo,monospace;font-size:15px;font-weight:600;color:#f5b13d;padding-bottom:16px" th:text="${showTime}">09:00 PM</td></tr>
+        <tr><td colspan="2" style="font-family:Consolas,Menlo,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8a8278;padding-bottom:4px">Theatre</td></tr>
+        <tr><td colspan="2" style="font-size:15px;font-weight:600;color:#ece6dc;padding-bottom:16px"><span th:text="${theater}">Theatre</span> · <span th:text="${screen}">Screen 1</span><br/><span style="font-size:12px;font-weight:400;color:#8a8278" th:text="${address != null ? address : city}">Address</span></td></tr>
+        <tr><td colspan="2" style="font-family:Consolas,Menlo,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8a8278;padding-bottom:4px">Seats</td></tr>
+        <tr><td colspan="2" style="padding-bottom:4px"><span th:each="s : ${seats}" th:text="${s}" style="display:inline-block;border:1px solid #3a342d;border-radius:6px;padding:6px 10px;margin:0 6px 6px 0;font-family:Consolas,Menlo,monospace;font-size:13px;color:#ece6dc">B1 · Classic</span></td></tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px dashed #3a342d;margin-top:14px">
+        <tr>
+          <td style="padding-top:16px;font-family:Consolas,Menlo,monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8a8278;padding-bottom:4px" th:text="${refundId != null ? 'Refund amount' : 'Amount'}">Refund amount</td>
+          <td align="right" style="padding-top:16px;font-family:Consolas,Menlo,monospace;font-size:24px;color:#f5b13d" th:text="'₹' + ${totalAmount}">₹0</td>
+        </tr>
+        <tr th:if="${refundId != null}"><td colspan="2" style="padding-top:8px;font-size:12px;color:#8a8278">Refund <span style="font-family:Consolas,Menlo,monospace" th:text="${refundId}">rfnd_x</span> goes back to your original payment method (Razorpay test mode: no real money moves).</td></tr>
+        <tr th:if="${reason != null}"><td colspan="2" style="padding-top:8px;font-size:12px;color:#8a8278">Reason: <span th:text="${reason}">Cancelled by user</span></td></tr>
+      </table>
+      <p style="margin:24px 0 0"><a style="display:inline-block;background:#e0532b;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 22px;border-radius:8px" th:href="${frontendUrl}">Find another show</a></p>
+  </td></tr>
+  <tr><td style="padding:18px 4px 0;font-family:Consolas,Menlo,monospace;font-size:11px;letter-spacing:1px;color:#6f675d;text-transform:uppercase">
+    Portfolio project · payments run in Razorpay test mode · no real money moves
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

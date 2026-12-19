@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BookYourShow design system: the foyer and the auditorium
+
+   Browsing happens in a lit foyer: a painted mint wall, oxblood velvet, white
+   card and the film posters. The house lights only go down on the seat map,
+   where [data-house="down"] swaps the same tokens for the dark set.
+
+   Colours are semantic, so components never ask which room they are in:
+     ground / ink       page background and text on it
+     card / card-ink    printed things: tickets, forms, panels
+     velvet             the support colour: boards, primary buttons
+     ticket             the one sharp accent: the marker, what you picked
+   Ticket stock (stock-*) is the paper each seat tier is printed on.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --ground: #bfe0cc;
+  --ground-deep: #a5cfb6;
+  --ink: #2a0a12;
+  --ink-soft: #5b3039;
+  --line: #2a0a1233;
+  --action: #6a1023;
+  --action-hover: #84172e;
+  --action-ink: #ffffff;
+  --focus: #2a0a12;
+}
+
+[data-house="down"] {
+  --ground: #1c070d;
+  --ground-deep: #2b0d16;
+  --ink: #fbeef0;
+  --ink-soft: #cfaab2;
+  --line: #fbeef02e;
+  --action: #ffd02e;
+  --action-hover: #ffdc5e;
+  --action-ink: #2a0a12;
+  --focus: #ffd02e;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-jobbing), "Franklin Gothic", "Arial Nova", Arial, sans-serif;
+  --font-display: var(--font-showcard), "Arial Narrow", "Franklin Gothic", sans-serif;
+
+  --color-ground: var(--ground);
+  --color-ground-deep: var(--ground-deep);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-ink: var(--action-ink);
+}
+
+@theme {
+  --color-card: #ffffff;
+  --color-card-ink: #2a0a12;
+  --color-card-soft: #6b434b;
+  --color-card-line: #e3d5d8;
+  --color-velvet: #6a1023;
+  --color-velvet-deep: #500b1a;
+  --color-ticket: #ffd02e;
+  --color-alert: #b3200f;
+
+  /* Ticket stock, one paper colour per seat tier */
+  --color-stock-classic: #f6afc8;
+  --color-stock-prime: #ffad70;
+  --color-stock-plus: #ffe06a;
+  --color-stock-recliner: #9fcdf2;
+
+  --radius-card: 3px;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+html {
+  color-scheme: light;
+  background-color: var(--ground);
+}
+
+/* Payment and captcha frames are light pages; never let them inherit dark */
+iframe {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+button:not(:disabled), select, summary {
+  cursor: pointer;
+}
+
+::selection {
+  background-color: var(--color-ticket);
+  color: var(--color-card-ink);
+}
+
+*:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* White card is light in both rooms, so its focus ring stays dark */
+.bg-card *:focus-visible {
+  outline-color: var(--color-card-ink);
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+
+/* Showcard lettering: section headings, in sentence case */
+@utility font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 72;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.005em;
+}
+
+/* Letters on a board or a ticket: always capitals */
+@utility lettering {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 72;
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* ── Foyer fittings ───────────────────────────────────────────────────────── */
+
+/* Grooved felt letter board in a white frame */
+@utility letterboard {
+  color: #fff;
+  background-color: var(--color-velvet);
+  background-image: repeating-linear-gradient(to bottom, var(--color-velvet-deep) 0 1px, transparent 1px 9px);
+  border: 6px solid #fff;
+  outline: 1px solid var(--line);
+}
+
+/* Punched holes between a ticket and its stub; give it one 14px side */
+@utility punched {
+  mask: radial-gradient(circle at center, transparent 3.5px, #000 4px) center / 14px 14px;
+}
+
+/* Bitten edges, as on a stub torn off a roll */
+@utility torn-x {
+  --bite: 5px;
+  mask:
+    radial-gradient(circle var(--bite) at 0 50%, transparent 96%, #000) left / 51% 16px repeat-y,
+    radial-gradient(circle var(--bite) at 100% 50%, transparent 96%, #000) right / 51% 16px repeat-y;
+}
+
+/* The film's own colour, read from its poster (see usePosterHue) */
+@utility film-card {
+  background-color: oklch(0.83 var(--film-c, 0.11) var(--film-h, 95));
+  color: var(--color-card-ink);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* The invisible range input over the time board. The thumb is 44px wide, and the
+   board's scale is inset by half of that, so the marker sits under the finger. */
+.time-rail {
+  appearance: none;
+  margin: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.time-rail:active { cursor: grabbing; }
+.time-rail::-webkit-slider-runnable-track { height: 100%; }
+.time-rail::-webkit-slider-thumb { appearance: none; width: 44px; height: 100%; }
+.time-rail::-moz-range-track { height: 100%; background: none; }
+.time-rail::-moz-range-thumb { width: 44px; height: 100%; border: 0; border-radius: 0; }
+
+/* ── Going into the auditorium: the foyer light fades out once ────────────── */
+.house-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  background: #bfe0cc;
+  opacity: 0;
+  animation: lights-down 900ms ease-out;
+}
+@keyframes lights-down {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide reCAPTCHA badge (overlaps the assistant button) */
+.grecaptcha-badge {
+  visibility: hidden !important;
+}
+
+/* ── Printing a ticket: only the ticket, flat, on white ───────────────────── */
+@media print {
+  @page { margin: 14mm; }
+  html, body, [data-house] { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-ticket {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    break-inside: avoid;
+  }
+}
