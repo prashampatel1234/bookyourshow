@@ -139,9 +139,9 @@ The web app is on Vercel. On each push to `main`, GitHub Actions runs the tests 
 The site is a cinema foyer: a painted wall, letter boards, ticket stubs, and colour taken from each film's own poster. The house lights go down only on the seat map. The colours, type and print styles are in [`globals.css`](apps/web/src/app/globals.css); pages use names such as `ground` and `ink`, so the same components work in both rooms.
 
 ## Authors
-
+- **Prasham Patel** [@prashampatel1234](https://github.com/prashampatel1234)
 - **Dev Gami** ([@DevGami](https://github.com/DevGami))
 - **Manas Jha** ([@mjha616](https://github.com/mjha616))
-- **[@prashampatel1234](https://github.com/prashampatel1234)**
+
 
 This started as their college project at PDEU.
